@@ -1,116 +1,83 @@
-# Execução local — Entrega final (PostgreSQL, Spring MVC e Thymeleaf)
+# Entrega final — Guia para novos usuários (PostgreSQL, Spring MVC e Thymeleaf)
 
-> **Caminho mais simples para avaliar:** execute `docker compose up --build` na raiz do projeto e abra <http://localhost:8080/opportunities>. A demonstração é independente dos snapshots privados do GitHub.
+Este guia permite avaliar o protótipo sem baixar a base real, criar contas externas ou configurar credenciais pessoais.
 
 ## 1. Requisitos
 
-- Git (para clonar o repositório)
-- Docker Desktop com Docker Compose v2 (Windows, Linux ou macOS)
-- Portas locais **8080** e **5433** disponíveis
+- Git, JDK 17 ou superior e Maven 3.9+
+- Docker Desktop em execução (PostgreSQL e Testcontainers)
+- Portas locais 8080 e 5433 disponíveis
 
-## 2. Clonar e executar do zero
+## 2. Clonar e executar com Maven (recomendado para avaliação)
 
-```powershell
+Na raiz do repositório, em PowerShell, Bash ou terminal equivalente:
+
+~~~sh
 git clone https://github.com/KuririmFestozo/opportunity-radar.git
 cd opportunity-radar
-docker compose up --build
-```
-
-O Compose inicia dois serviços:
-
-1. **db**: PostgreSQL 16, banco `opportunity_radar`; cria tabelas e importa seis oportunidades fictícias.
-2. **web**: aplicação Java 17/Spring Boot MVC/Thymeleaf; valida o esquema, expõe o site em 127.0.0.1:8080 e conecta via JDBC ao PostgreSQL.
-
-O Docker inicializa os dados automaticamente **na primeira criação do volume** `radar_pgdata`. Nas inicializações seguintes, os dados do PostgreSQL persistem.
-
-Abra:
-
-- <http://localhost:8080/opportunities> — catálogo e filtros
-- <http://localhost:8080/register> — criar conta
-- <http://localhost:8080/login> — entrar
-- <http://localhost:8080/favorites> — favoritos (requer login)
-- <http://localhost:8080/applications> — candidaturas (requer login)
-
-Para verificar o banco sem instalar um cliente SQL:
-
-```powershell
-docker compose exec db psql -U radar -d opportunity_radar -c "SELECT COUNT(*) FROM opportunities;"
-```
-
-O resultado inicial deve ser **6**. Os exemplos estão identificados no nome da empresa como `(exemplo)`.
-
-## 3. Parar, reiniciar e preservar dados
-
-```powershell
-docker compose down   # Para os containers, preserva o volume do banco
-docker compose up --build
-```
-
-**Não execute `docker compose down -v`** se quiser preservar contas, favoritos e candidaturas: `-v` exclui o volume persistente PostgreSQL.
-
-## 4. Rodar Java fora do Docker (opcional)
-
-Requer JDK 17+ e Maven. Inicie somente o PostgreSQL:
-
-```powershell
 docker compose up -d db
-$env:SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5433/opportunity_radar'
-$env:SPRING_DATASOURCE_USERNAME='radar'
-$env:SPRING_DATASOURCE_PASSWORD='radar_demo_local_only'
+docker compose ps
+mvn -f web-mvc/pom.xml clean verify
 mvn -f web-mvc/pom.xml spring-boot:run
-```
+~~~
 
-O `application.properties` define defaults locais equivalentes, mas o Compose injeta explicitamente a conexão dentro da rede Docker. O web-app utiliza **PostgreSQL**, não o SQLite dos coletores Python.
+Aguarde o serviço db ficar healthy antes do Maven. O build compila o Java, executa testes de integração em PostgreSQL descartável e gera o JAR executável. O último comando inicia a aplicação localmente. Abra http://localhost:8080/opportunities.
 
-## 5. Testes automatizados
+O PostgreSQL 16 inicializa o esquema e seis vagas fictícias na primeira criação do volume radar_pgdata. Crie suas próprias contas pela tela de cadastro. Não há contas ou senhas pessoais semeadas. Por padrão, a aplicação usa o banco local na porta 5433.
 
-```powershell
+Para executar o JAR produzido pelo Maven (em vez de spring-boot:run):
+
+~~~sh
+java -jar web-mvc/target/opportunity-radar-web-0.1.0.jar
+~~~
+
+Execute apenas uma das duas opções para não ocupar a porta 8080 duas vezes. O goal Maven deploy publica artefatos em repositórios Maven remotos; não é necessário para disponibilizar este protótipo localmente.
+
+## 3. Alternativa: Docker Compose completo
+
+~~~sh
+docker compose up --build
+~~~
+
+O Dockerfile também utiliza Maven para gerar o JAR. Não execute esta opção simultaneamente com o servidor Maven local.
+
+## 4. Guia de uso
+
+| Página | Funcionalidade |
+|---|---|
+| /opportunities | Catálogo, busca, filtros, afinidade e ordenação |
+| /register | Cadastro de conta (senha de 10 a 64 caracteres) |
+| /login | Autenticação |
+| /favorites | Lista pessoal de favoritos |
+| /applications | Cadastro, consulta, edição e exclusão de candidaturas |
+| /profile | Conta e logout |
+
+- Selecione PT ou EN na navegação para alternar entre português e inglês. O idioma fica salvo em cookie; títulos, descrições e anotações vindos do banco mantêm o idioma original.
+- Abra os detalhes de uma vaga para consultar fontes e afinidade, favoritar, acompanhar a candidatura ou denunciar indisponibilidade.
+- Cada conta autenticada pode denunciar uma vaga uma única vez. Duas denúncias de contas distintas ocultam a vaga das buscas padrão; a opção “Mostrar todas” mantém acesso ao histórico. A denúncia não prova encerramento na fonte. Favoritos e candidaturas existentes permanecem, sem exclusão física.
+- Para reproduzir a denúncia, use duas contas de teste e uma vaga fictícia; veja o [roteiro de testes](entrega2-roteiro-testes.md).
+
+## 5. Persistência e diagnóstico
+
+~~~sh
+docker compose exec db psql -U radar -d opportunity_radar -c "SELECT COUNT(*) FROM opportunities;"
+docker compose exec db psql -U radar -d opportunity_radar -c "SELECT COUNT(*) FROM web_opportunity_reports;"
+~~~
+
+O primeiro comando retorna 6 em uma instalação nova. Não execute docker compose down -v: ele apaga o volume com contas, favoritos, candidaturas e denúncias. Para parar a aplicação Maven, pressione Ctrl+C. Use docker compose down para parar os containers preservando os dados.
+
+## 6. Testes e documentação
+
+~~~sh
 mvn -f web-mvc/pom.xml test
-```
+~~~
 
-Os testes Java usam **Testcontainers PostgreSQL**: Docker Desktop deve estar em execução. O banco é descartável e isolado; os testes não apagam registros do `db` do Compose nem da sua base pessoal.
+Docker Desktop deve estar em execução para os testes de integração com Testcontainers. O banco de teste é isolado do banco local.
 
-A CI de `.github/workflows/ci.yml` roda os testes Java em ambiente com Docker e testes Python separadamente.
+- [Roteiro de testes](entrega2-roteiro-testes.md)
+- [Modelagem e arquitetura](entrega2-modelagem.md)
+- [Detalhes de PostgreSQL e importação opcional do catálogo real](execucao-postgresql.md)
 
-## 6. Segurança
+## 7. Segurança e solução de problemas
 
-- Senhas armazenadas exclusivamente como hashes **BCrypt** (Spring Security).
-- Proteção CSRF em formulários autenticados, sessões no servidor e controle de acesso por conta.
-- Credenciais no `docker-compose.yml` são **apenas para demonstração local**, não para deploy público.
-- O PostgreSQL está exposto somente em `127.0.0.1:5433` e o site somente em `127.0.0.1:8080`.
-- Não existe recuperação de senha por e-mail neste protótipo.
-
-## 7. Importação opcional do antigo SQLite para o PostgreSQL
-
-A demonstração funciona **sem executar esta etapa**. Se for necessário continuar usando os registros reais ou as contas antigas, pare o site e mantenha um backup do banco original. O importador não escreve no SQLite.
-
-```powershell
-python -m pip install psycopg2-binary
-$env:PG_DSN='postgresql://radar:radar_demo_local_only@localhost:5433/opportunity_radar'
-python tools/import_sqlite_to_postgres.py --from-db web-mvc/radar-web.db --include-users
-```
-
-Antes do importador, inicie o PostgreSQL com `docker compose up -d db`. Se não desejar importar usuários, omita `--include-users`.
-
-A importação copia apenas tabelas necessárias para o web-app, sem reconfigurar a coleta em Python. Ela não elimina o SQLite antigo. Se surgirem conflitos ou erros, a transação PostgreSQL é revertida.
-
-## 8. Arquitetura e arquivos
-
-| Componente | Tecnologia | Localização |
-|---|---|---|
-| Interface | Thymeleaf / SIGNAL | `web-mvc/src/main/resources/templates` |
-| Controle e autenticação | Java/Spring MVC/Spring Security/BCrypt | `web-mvc/src/main/java` |
-| Persistência do site | PostgreSQL 16 + JPA/Hibernate e JDBC | `docker-compose.yml` |
-| DDL catálogo | SQL PostgreSQL | `web-mvc/src/main/resources/db/catalog-schema.sql` |
-| DDL dados pessoais | SQL PostgreSQL | `web-mvc/src/main/resources/db/web-schema.sql` |
-| Dados fictícios | SQL | `web-mvc/src/main/resources/db/seed-demo.sql` |
-| Coleta separada | Python / SQLite | `collectors/`, `processing/`, `storage/` |
-
-### Solução de problemas
-
-- **Porta 8080 ocupada:** feche o servidor Spring Boot anterior.
-- **Porta 5433 ocupada:** pare outra instância PostgreSQL local, ou altere somente o mapeamento de host no Compose e nas configurações locais.
-- **Docker daemon indisponível:** inicie o Docker Desktop.
-- **Banco não criado:** use `docker compose logs db` e verifique se não há um volume criado anteriormente com outro esquema. Faça backup antes de qualquer reset.
-- **Build Maven falhou por rede:** Docker precisa baixar imagens e dependências da primeira vez.
-- **Erro de conexão:** `docker compose ps` e `docker compose logs web` para checar os serviços.
+Credenciais do Compose são exclusivamente de desenvolvimento local. A aplicação usa BCrypt, CSRF e sessões no servidor. Não publique a demonstração diretamente na internet com essas credenciais. Não há recuperação de senha por e-mail. Em caso de conflito de portas, pare o serviço antigo; em caso de falha de banco, confira docker compose ps e docker compose logs db. Não reinicialize volumes sem backup.

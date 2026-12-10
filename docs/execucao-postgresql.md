@@ -1,6 +1,6 @@
 # Execução local — Entrega final (PostgreSQL, Spring MVC e Thymeleaf)
 
-> **Caminho mais simples para avaliar:** execute `docker compose up --build` na raiz do projeto e abra <http://localhost:8080/opportunities>. A demonstração é independente dos snapshots privados do GitHub.
+> **Para a avaliação, siga o [guia de execução pelo Maven](entrega2-execucao-local.md).** A demonstração é independente do catálogo real. O Compose completo é uma alternativa.
 
 ## 1. Requisitos
 
@@ -92,7 +92,7 @@ python tools/import_sqlite_to_postgres.py --from-db web-mvc/radar-web.db --inclu
 
 Antes do importador, inicie o PostgreSQL com `docker compose up -d db`. Se não desejar importar usuários, omita `--include-users`.
 
-A importação copia apenas tabelas necessárias para o web-app, sem reconfigurar a coleta em Python. Ela não elimina o SQLite antigo. Se surgirem conflitos ou erros, a transação PostgreSQL é revertida.
+A importação não altera as denúncias existentes. A importação copia apenas tabelas necessárias para o web-app, sem reconfigurar a coleta em Python. Ela não elimina o SQLite antigo. Se surgirem conflitos ou erros, a transação PostgreSQL é revertida.
 
 ## 8. Arquitetura e arquivos
 

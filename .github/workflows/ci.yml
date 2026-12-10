@@ -43,5 +43,5 @@ jobs:
           java-version: "17"
           cache: maven
           cache-dependency-path: web-mvc/pom.xml
-      - name: Test Spring MVC + JPA on SQLite
+      - name: Test Spring MVC + JPA on PostgreSQL
         run: mvn -B -ntp -f web-mvc/pom.xml test
