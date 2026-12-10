@@ -79,3 +79,14 @@ CREATE TABLE IF NOT EXISTS source_availability_checks (
 );
 CREATE INDEX IF NOT EXISTS idx_source_availability_verdict
   ON source_availability_checks(verdict, checked_at);
+
+-- Community reports: distinct authenticated users, no destructive deletion.
+CREATE TABLE IF NOT EXISTS web_opportunity_reports (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES web_users(id),
+    opportunity_id TEXT NOT NULL REFERENCES opportunities(id),
+    created_at TEXT NOT NULL,
+    UNIQUE (owner_id, opportunity_id)
+);
+CREATE INDEX IF NOT EXISTS idx_web_reports_opportunity
+    ON web_opportunity_reports(opportunity_id);

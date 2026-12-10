@@ -34,22 +34,22 @@ public class AccountService implements UserDetailsService {
         String username = normalize(rawUsername);
         if (!username.matches("[a-z0-9][a-z0-9._-]{2,39}")) {
             throw new IllegalArgumentException(
-                "Use um usuário de 3 a 40 caracteres: letras sem acento, números, ponto, hífen ou _.");
+                "account.invalidUsername");
         }
         if (password == null || password.length() < 10 || password.length() > 64
             || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("Use uma senha de 10 a 64 caracteres.");
+            throw new IllegalArgumentException("account.invalidPassword");
         }
         if (!password.equals(confirmation)) {
-            throw new IllegalArgumentException("A confirmação da senha não corresponde.");
+            throw new IllegalArgumentException("account.passwordMismatch");
         }
         if (users.existsByUsername(username)) {
-            throw new IllegalArgumentException("Este nome de usuário já está em uso.");
+            throw new IllegalArgumentException("account.duplicate");
         }
         try {
             users.saveAndFlush(new UserAccount(username, passwordEncoder.encode(password)));
         } catch (DataIntegrityViolationException duplicate) {
-            throw new IllegalArgumentException("Este nome de usuário já está em uso.");
+            throw new IllegalArgumentException("account.duplicate");
         }
     }
 
