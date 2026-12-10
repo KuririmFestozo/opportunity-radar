@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Minha conta | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/auth.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
+<title th:text="#{ui.114}">Minha conta | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/auth.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
 <body><div th:replace="~{fragments/nav :: nav}"></div>
 <main class="container subsection">
-  <div class="eyebrow">SUAS PREFERÊNCIAS</div><h1>Minha <em>conta.</em></h1>
+  <div class="eyebrow"><th:block th:text="#{ui.115}">SUAS PREFERÊNCIAS</th:block></div><h1><th:block th:text="#{ui.116}">Minha</th:block> <em><th:block th:text="#{ui.117}">conta.</th:block></em></h1>
   <div class="panel account-card">
     <div class="account-avatar">✦</div>
-    <div><div class="eyebrow">LOGADO COMO</div><h2 th:text="${username}">Usuário</h2>
-      <p class="muted">Seus favoritos e candidaturas ficam vinculados a esta conta, inclusive em outros aparelhos.</p>
+    <div><div class="eyebrow"><th:block th:text="#{ui.118}">LOGADO COMO</th:block></div><h2 th:text="${username}">Usuário</h2>
+      <p class="muted"><th:block th:text="#{ui.119}">Seus favoritos e candidaturas ficam vinculados a esta conta, inclusive em outros aparelhos.</th:block></p>
     </div>
   </div>
-  <p th:if="${migrationWarning}" role="alert" class="auth-error">Você entrou, mas não foi possível importar seus antigos favoritos deste navegador. Eles não foram apagados. Confira o terminal do Spring para o erro.</p>
+  <p th:if="${migrationWarning}" role="alert" class="auth-error"><th:block th:text="#{ui.120}">Você entrou, mas não foi possível importar seus antigos favoritos deste navegador. Eles não foram apagados. Confira o terminal do Spring para o erro.</th:block></p>
   <div class="account-actions">
-    <a class="button button-outline" th:href="@{/favorites}">Ver favoritos</a>
-    <a class="button button-outline" th:href="@{/applications}">Minhas candidaturas</a>
-    <form th:action="@{/logout}" method="post"><button class="button button-primary" type="submit">Sair da conta</button></form>
+    <a class="button button-outline" th:href="@{/favorites}"><th:block th:text="#{ui.121}">Ver favoritos</th:block></a>
+    <a class="button button-outline" th:href="@{/applications}"><th:block th:text="#{ui.122}">Minhas candidaturas</th:block></a>
+    <form th:action="@{/logout}" method="post"><button class="button button-primary" type="submit"><th:block th:text="#{ui.123}">Sair da conta</th:block></button></form>
   </div>
   <div class="panel account-notice">
-    <h3>Sobre seus dados</h3><p>As contas estão armazenadas no SQLite do notebook com senhas protegidas por hash BCrypt. O túnel Cloudflare é temporário: o notebook precisa permanecer ligado para entrar no site.</p>
-    <p>Se este for seu primeiro login no mesmo navegador que você já utilizava, os favoritos e candidaturas anônimos serão importados automaticamente.</p>
-    <p>Não há redefinição automática de senha ou verificação por e-mail neste protótipo. Não o publique como serviço permanente sem proteções adicionais.</p>
+    <h3><th:block th:text="#{ui.124}">Sobre seus dados</th:block></h3><p><th:block th:text="#{ui.125}">As contas estão armazenadas no PostgreSQL com senhas protegidas por hash BCrypt. A demonstração executa localmente.</th:block></p>
+    <p><th:block th:text="#{ui.126}">Se este for seu primeiro login no mesmo navegador que você já utilizava, os favoritos e candidaturas anônimos serão importados automaticamente.</th:block></p>
+    <p><th:block th:text="#{ui.127}">Não há redefinição automática de senha ou verificação por e-mail neste protótipo. Não o publique como serviço permanente sem proteções adicionais.</th:block></p>
   </div>
-</main><footer class="container footer">Opportunity Radar · Sua conta, seus dados.</footer>
+</main><footer class="container footer"><th:block th:text="#{ui.128}">Opportunity Radar · Sua conta, seus dados.</th:block></footer>
 </body></html>

@@ -1,62 +1,72 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${opportunity.title} + ' | Opportunity Radar'">Detalhes</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
 <body>
 <div th:replace="~{fragments/nav :: nav}"></div>
 <main class="container detail-layout">
-  <a th:href="@{/opportunities}" class="back-link">← Voltar às oportunidades</a>
-  <div th:if="${message}" class="flash" role="status" th:text="${message}"></div>
+  <a th:href="@{/opportunities}" class="back-link"><th:block th:text="#{ui.007}">← Voltar às oportunidades</th:block></a>
+  <div th:if="${messageKey}" class="flash" role="status" th:text="${#messages.msg(messageKey)}"></div>
   <section class="detail-heading">
     <div class="eyebrow" th:text="${opportunity.company}">Empresa</div>
     <h1 th:text="${opportunity.title}">Vaga</h1>
     <div class="detail-meta">
-      <span class="tag" th:text="${opportunity.locationText != null ? opportunity.locationText : 'Local não informado'}"></span>
+      <span class="tag" th:text="${opportunity.locationText != null ? opportunity.locationText : #messages.msg('detail.locationMissing')}"></span>
       <span class="tag" th:if="${opportunity.workplaceType}" th:text="${opportunity.workplaceType}"></span>
       <span class="tag" th:if="${opportunity.employmentType}" th:text="${opportunity.employmentType}"></span>
     </div>
     <div class="actions">
-      <a class="button button-primary" th:if="${safeUrl != null}" th:href="${safeUrl}" target="_blank" rel="noopener noreferrer">Abrir vaga original ↗</a>
-      <form th:if="${signedIn}" th:action="@{/favorites/{id}(id=${opportunity.id})}" method="post"><button class="button button-outline" type="submit" th:text="${favorite ? '★ Remover dos favoritos' : '☆ Salvar nos favoritos'}"></button></form>
-      <a th:if="${!signedIn}" class="button button-outline" th:href="@{/login}">Entre para salvar favoritos</a>
+      <a class="button button-primary" th:if="${safeUrl != null}" th:href="${safeUrl}" target="_blank" rel="noopener noreferrer"><th:block th:text="#{ui.008}">Abrir vaga original ↗</th:block></a>
+      <form th:if="${signedIn}" th:action="@{/favorites/{id}(id=${opportunity.id})}" method="post"><button class="button button-outline" type="submit" th:text="${favorite ? #messages.msg('detail.removeFavorite') : #messages.msg('detail.saveFavorite')}"></button></form>
+      <a th:if="${!signedIn}" class="button button-outline" th:href="@{/login}"><th:block th:text="#{ui.009}">Entre para salvar favoritos</th:block></a>
     </div>
+  </section>
+  <section class="panel">
+    <p th:if="${communityHidden}" class="flash" role="status" th:text="#{report.hidden}"></p>
+    <p class="muted" th:text="#{report.count(${reportCount})}"></p>
+    <p th:text="#{report.info}"></p>
+    <form th:if="${signedIn && !alreadyReported}" th:action="@{/reports/{id}(id=${opportunity.id})}" method="post">
+      <button type="submit" class="button button-outline" th:text="#{report.button}"></button>
+    </form>
+    <p th:if="${signedIn && alreadyReported}" th:text="#{report.already}"></p>
+    <a th:unless="${signedIn}" th:href="@{/login}" th:text="#{report.login}"></a>
   </section>
   <div class="detail-columns">
     <div class="detail-main">
       <section class="panel">
-        <div class="eyebrow">SOBRE A OPORTUNIDADE</div><h2>Descrição</h2>
-        <p class="description" th:text="${opportunity.description != null && !opportunity.description.isBlank() ? opportunity.description : 'Descrição não fornecida pela origem.'}"></p>
+        <div class="eyebrow"><th:block th:text="#{ui.010}">SOBRE A OPORTUNIDADE</th:block></div><h2><th:block th:text="#{ui.011}">Descrição</th:block></h2>
+        <p class="description" th:text="${opportunity.description != null && !opportunity.description.isBlank() ? opportunity.description : #messages.msg('detail.descriptionMissing')}"></p>
       </section>
       <section class="panel">
-        <div class="eyebrow">CLASSIFICAÇÃO</div><h2>Afinidade por curso</h2>
-        <p class="muted">Estimativas do radar; leia os requisitos oficiais antes de se candidatar.</p>
+        <div class="eyebrow"><th:block th:text="#{ui.012}">CLASSIFICAÇÃO</th:block></div><h2><th:block th:text="#{ui.013}">Afinidade por curso</th:block></h2>
+        <p class="muted"><th:block th:text="#{ui.014}">Estimativas do radar; leia os requisitos oficiais antes de se candidatar.</th:block></p>
         <div class="scores" th:if="${!scores.isEmpty()}">
           <div class="score-row" th:each="s : ${scores}">
             <div class="score-label"><span th:text="${#strings.replace(s.courseId,'_',' ')}"></span><strong th:text="${s.score} + '%'"></strong></div>
             <div class="score-track"><div class="score-fill" th:style="'width:' + ${s.score} + '%'"></div></div>
           </div>
         </div>
-        <p th:if="${scores.isEmpty()}">Esta vaga ainda não possui pontuação por curso.</p>
+        <p th:if="${scores.isEmpty()}"><th:block th:text="#{ui.015}">Esta vaga ainda não possui pontuação por curso.</th:block></p>
       </section>
       <section class="panel">
-        <div class="eyebrow">ORIGENS</div><h2>Fontes do anúncio</h2>
-        <ul class="source-list"><li th:each="p : ${postings}"><strong th:text="${p.source}">Fonte</strong><span th:text="${p.active ? 'Ativa' : 'Inativa'}" th:class="${p.active ? 'state-active' : 'state-inactive'}"></span></li></ul>
+        <div class="eyebrow"><th:block th:text="#{ui.016}">ORIGENS</th:block></div><h2><th:block th:text="#{ui.017}">Fontes do anúncio</th:block></h2>
+        <ul class="source-list"><li th:each="p : ${postings}"><strong th:text="${p.source}"><th:block th:text="#{ui.048}">Fonte</th:block></strong><span th:text="${p.active ? #messages.msg('detail.active') : #messages.msg('detail.inactive')}" th:class="${p.active ? 'state-active' : 'state-inactive'}"></span></li></ul>
       </section>
     </div>
     <aside class="detail-side">
       <section class="panel sticky" th:if="${signedIn}">
-        <div class="eyebrow">ACOMPANHAMENTO</div><h2>Minha candidatura</h2>
-        <p class="muted">Suas anotações ficam associadas à sua conta e aparecem em outros aparelhos.</p>
+        <div class="eyebrow"><th:block th:text="#{ui.018}">ACOMPANHAMENTO</th:block></div><h2><th:block th:text="#{ui.019}">Minha candidatura</th:block></h2>
+        <p class="muted"><th:block th:text="#{ui.020}">Suas anotações ficam associadas à sua conta e aparecem em outros aparelhos.</th:block></p>
         <form th:action="@{/applications/{id}(id=${opportunity.id})}" method="post">
-          <label class="field">Situação<select name="status" required><option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${application != null && application.status == s}"></option></select></label>
-          <label class="field">Anotações<textarea name="notes" rows="6" maxlength="2000" placeholder="Próximos passos, datas ou observações..." th:text="${application != null ? application.notes : ''}"></textarea></label>
-          <button type="submit" class="button button-primary full-width">Salvar acompanhamento</button>
+          <label class="field"><th:block th:text="#{ui.021}">Situação</th:block><select name="status" required><option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${#messages.msg('status.' + s.name())}" th:selected="${application != null && application.status == s}"></option></select></label>
+          <label class="field"><th:block th:text="#{ui.022}">Anotações</th:block><textarea name="notes" rows="6" maxlength="2000" placeholder="Próximos passos, datas ou observações..." th:placeholder="#{ui.165}" th:text="${application != null ? application.notes : ''}"></textarea></label>
+          <button type="submit" class="button button-primary full-width"><th:block th:text="#{ui.023}">Salvar acompanhamento</th:block></button>
         </form>
-        <form th:if="${application != null}" th:action="@{/applications/{id}/delete(id=${opportunity.id})}" method="post"><button type="submit" class="button button-quiet full-width">Remover acompanhamento</button></form>
+        <form th:if="${application != null}" th:action="@{/applications/{id}/delete(id=${opportunity.id})}" method="post"><button type="submit" class="button button-quiet full-width"><th:block th:text="#{ui.024}">Remover acompanhamento</th:block></button></form>
       </section>
-      <section class="panel" th:if="${!signedIn}"><h2>Seu acompanhamento</h2><p>Entre ou crie uma conta para guardar candidaturas, status e notas.</p><a class="button button-primary" th:href="@{/login}">Fazer login</a></section>
+      <section class="panel" th:if="${!signedIn}"><h2><th:block th:text="#{ui.025}">Seu acompanhamento</th:block></h2><p><th:block th:text="#{ui.026}">Entre ou crie uma conta para guardar candidaturas, status e notas.</th:block></p><a class="button button-primary" th:href="@{/login}"><th:block th:text="#{ui.027}">Fazer login</th:block></a></section>
     </aside>
   </div>
 </main>
-<footer class="container footer">Opportunity Radar · Seus dados permanecem no SQLite local.</footer>
+<footer class="container footer"><th:block th:text="#{ui.028}">Opportunity Radar · Seus dados permanecem no PostgreSQL local.</th:block></footer>
 </body>
 </html>

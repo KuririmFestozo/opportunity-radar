@@ -79,8 +79,8 @@ public class AdvancedSearchService {
         };
         StringBuilder conditions = new StringBuilder(" WHERE 1=1 ");
         // Keep reports separate from verified source availability and preserve historical records.
+        p.addValue("reportThreshold", OpportunityReportService.HIDE_THRESHOLD);
         if (!availability.equals("all")) {
-            p.addValue("reportThreshold", OpportunityReportService.HIDE_THRESHOLD);
             conditions.append(" AND (SELECT COUNT(*) FROM web_opportunity_reports r WHERE r.opportunity_id=o.id) < :reportThreshold ");
         }
         String q = safe(f.q());
@@ -152,6 +152,7 @@ public class AdvancedSearchService {
         String from = " FROM opportunities o " + conditions;
         String verificationExpr = """
           CASE
+            WHEN (SELECT COUNT(*) FROM web_opportunity_reports r WHERE r.opportunity_id=o.id) >= :reportThreshold THEN 'reported'
             WHEN EXISTS (
               SELECT 1 FROM source_postings pv
               JOIN source_availability_checks v

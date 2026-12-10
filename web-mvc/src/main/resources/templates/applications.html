@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Candidaturas | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
+<html lang="pt-BR" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="#{ui.105}">Candidaturas | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
 <body><div th:replace="~{fragments/nav :: nav}"></div>
 <main class="container subsection">
-  <div class="eyebrow">ORGANIZAÇÃO PESSOAL</div><h1>Minhas <em>candidaturas.</em></h1><p class="muted">Acompanhe suas candidaturas em qualquer dispositivo usando o mesmo usuário e senha.</p>
-  <div th:if="${message}" class="flash" th:text="${message}"></div>
+  <div class="eyebrow"><th:block th:text="#{ui.106}">ORGANIZAÇÃO PESSOAL</th:block></div><h1><th:block th:text="#{ui.107}">Minhas</th:block> <em><th:block th:text="#{ui.108}">candidaturas.</th:block></em></h1><p class="muted"><th:block th:text="#{ui.109}">Acompanhe suas candidaturas em qualquer dispositivo usando o mesmo usuário e senha.</th:block></p>
+  <div th:if="${messageKey}" class="flash" th:text="${#messages.msg(messageKey)}"></div>
   <section class="panel" th:if="${!entries.isEmpty()}">
     <th:block th:each="entry : ${entries}" th:with="o=${opportunities[entry.opportunityId]}">
     <div class="track-row" th:if="${o != null}">
       <div><span class="company" th:text="${o.company}"></span><h3 th:text="${o.title}"></h3><p class="muted note-preview" th:text="${entry.notes}"></p></div>
-      <div class="track-right"><span class="tag" th:text="${entry.status.label}"></span><a th:href="@{/opportunities/{id}(id=${o.id})}">Editar acompanhamento →</a></div>
+      <div class="track-right"><span class="tag" th:text="${#messages.msg('status.' + entry.status.name())}"></span><a th:href="@{/opportunities/{id}(id=${o.id})}"><th:block th:text="#{ui.110}">Editar acompanhamento →</th:block></a></div>
     </div>
     </th:block>
   </section>
-  <div class="empty-state" th:if="${entries.isEmpty()}"><h2>Nenhuma candidatura registrada</h2><p>Abra uma oportunidade e salve a situação da sua candidatura.</p><a class="button button-primary" th:href="@{/opportunities}">Encontrar oportunidades</a></div>
+  <div class="empty-state" th:if="${entries.isEmpty()}"><h2><th:block th:text="#{ui.111}">Nenhuma candidatura registrada</th:block></h2><p><th:block th:text="#{ui.112}">Abra uma oportunidade e salve a situação da sua candidatura.</th:block></p><a class="button button-primary" th:href="@{/opportunities}"><th:block th:text="#{ui.113}">Encontrar oportunidades</th:block></a></div>
 </main><footer class="container footer">Opportunity Radar · MVC · JPA</footer></body></html>

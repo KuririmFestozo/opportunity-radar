@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Explorar oportunidades | Opportunity Radar</title>
+<title th:text="#{ui.029}">Explorar oportunidades | Opportunity Radar</title>
 <link rel="stylesheet" th:href="@{/css/app.css}">
 <script th:src="@{/js/geolocation.js}" defer></script>
 <link rel="stylesheet" th:href="@{/css/signal.css}"></head>
@@ -10,135 +10,136 @@
 <div th:replace="~{fragments/nav :: nav}"></div>
 <main class="container">
   <section class="hero">
-    <div class="eyebrow">SINAL ABERTO // OPORTUNIDADES</div>
-    <h1>Sua carreira, <em>sem ruído.</em></h1>
-    <p>Explore vagas por afinidade, área e localização — tudo em um só radar. A presença no catálogo não garante inscrições abertas.</p>
-    <div class="hero-stats"><span><strong th:text="${total}">0</strong> no histórico</span><span><strong th:text="${results.totalElements}">0</strong> com estes filtros</span></div>
+    <div class="eyebrow"><th:block th:text="#{ui.030}">SINAL ABERTO // OPORTUNIDADES</th:block></div>
+    <h1><th:block th:text="#{ui.031}">Sua carreira,</th:block> <em><th:block th:text="#{ui.032}">sem ruído.</th:block></em></h1>
+    <p><th:block th:text="#{ui.033}">Explore vagas por afinidade, área e localização — tudo em um só radar. A presença no catálogo não garante inscrições abertas.</th:block></p>
+    <div class="hero-stats"><span><strong th:text="${total}">0</strong> <th:block th:text="#{ui.034}">no histórico</th:block></span><span><strong th:text="${results.totalElements}">0</strong> <th:block th:text="#{ui.035}">com estes filtros</th:block></span></div>
   </section>
 
-  <section class="search-panel" aria-label="Busca e filtros">
+  <section class="search-panel" aria-label="Busca e filtros" th:attr="aria-label=#{ui.036}">
     <form id="radar-filters" th:action="@{/opportunities}" method="get">
       <input type="hidden" id="geo-lat" name="latitude" th:value="${latitude}">
       <input type="hidden" id="geo-lon" name="longitude" th:value="${longitude}">
       <div class="filters-grid">
-        <label class="field wide">Buscar oportunidade<input name="q" type="search" maxlength="100" placeholder="Ex.: estágio em engenharia..." th:value="${q}"></label>
-        <label class="field">Cidade ou região<input name="location" maxlength="100" placeholder="Ex.: São Carlos" th:value="${location}"></label>
-        <label class="field">Curso / área
-          <select name="course"><option value="">Todas as áreas</option><option th:each="c : ${courses}" th:value="${c}" th:text="${#strings.replace(c,'_',' ')}" th:selected="${c == course}"></option></select>
+        <label class="field wide"><th:block th:text="#{ui.037}">Buscar oportunidade</th:block><input name="q" type="search" maxlength="100" placeholder="Ex.: estágio em engenharia..." th:placeholder="#{ui.160}" th:value="${q}"></label>
+        <label class="field"><th:block th:text="#{ui.038}">Cidade ou região</th:block><input name="location" maxlength="100" placeholder="Ex.: São Carlos" th:placeholder="#{ui.161}" th:value="${location}"></label>
+        <label class="field"><th:block th:text="#{ui.039}">Curso / área</th:block>
+          <select name="course"><option value=""><th:block th:text="#{ui.040}">Todas as áreas</th:block></option><option th:each="c : ${courses}" th:value="${c}" th:text="${#strings.replace(c,'_',' ')}" th:selected="${c == course}"></option></select>
         </label>
-        <label class="field">Tipo de oportunidade
-          <select name="intent"><option value="">Todos os tipos</option><option th:each="i : ${intents}" th:value="${i}" th:text="${#strings.replace(i,'_',' ')}" th:selected="${i == intent}"></option></select>
+        <label class="field"><th:block th:text="#{ui.041}">Tipo de oportunidade</th:block>
+          <select name="intent"><option value=""><th:block th:text="#{ui.042}">Todos os tipos</th:block></option><option th:each="i : ${intents}" th:value="${i}" th:text="${#strings.replace(i,'_',' ')}" th:selected="${i == intent}"></option></select>
         </label>
-        <label class="field">Modalidade
+        <label class="field"><th:block th:text="#{ui.043}">Modalidade</th:block>
           <select name="workplace">
-            <option value="">Todas</option>
-            <option value="remote" th:selected="${workplace == 'remote'}">Remoto</option>
-            <option value="hybrid" th:selected="${workplace == 'hybrid'}">Híbrido</option>
-            <option value="onsite" th:selected="${workplace == 'onsite'}">Presencial</option>
+            <option value=""><th:block th:text="#{ui.044}">Todas</th:block></option>
+            <option value="remote" th:selected="${workplace == 'remote'}"><th:block th:text="#{ui.045}">Remoto</th:block></option>
+            <option value="hybrid" th:selected="${workplace == 'hybrid'}"><th:block th:text="#{ui.046}">Híbrido</th:block></option>
+            <option value="onsite" th:selected="${workplace == 'onsite'}"><th:block th:text="#{ui.047}">Presencial</th:block></option>
           </select>
         </label>
-        <label class="field">Fonte
-          <select name="source"><option value="">Todas as fontes</option><option th:each="s : ${sources}" th:value="${s}" th:text="${s}" th:selected="${s == source}"></option></select>
+        <label class="field"><th:block th:text="#{ui.048}">Fonte</th:block>
+          <select name="source"><option value=""><th:block th:text="#{ui.049}">Todas as fontes</th:block></option><option th:each="s : ${sources}" th:value="${s}" th:text="${s}" th:selected="${s == source}"></option></select>
         </label>
-        <label class="field">Afinidade mínima
+        <label class="field"><th:block th:text="#{ui.050}">Afinidade mínima</th:block>
           <select name="minScore">
-            <option value="0" th:selected="${minScore == 0}">Qualquer pontuação</option>
-            <option value="35" th:selected="${minScore == 35}">35% ou mais</option>
-            <option value="50" th:selected="${minScore == 50}">50% ou mais</option>
-            <option value="70" th:selected="${minScore == 70}">70% ou mais</option>
-            <option value="85" th:selected="${minScore == 85}">85% ou mais</option>
+            <option value="0" th:selected="${minScore == 0}"><th:block th:text="#{ui.051}">Qualquer pontuação</th:block></option>
+            <option value="35" th:selected="${minScore == 35}"><th:block th:text="#{ui.052}">35% ou mais</th:block></option>
+            <option value="50" th:selected="${minScore == 50}"><th:block th:text="#{ui.053}">50% ou mais</th:block></option>
+            <option value="70" th:selected="${minScore == 70}"><th:block th:text="#{ui.054}">70% ou mais</th:block></option>
+            <option value="85" th:selected="${minScore == 85}"><th:block th:text="#{ui.055}">85% ou mais</th:block></option>
           </select>
         </label>
-        <label class="field">Ordenar por
+        <label class="field"><th:block th:text="#{ui.056}">Ordenar por</th:block>
           <select name="sort" id="sort-select">
-            <option value="relevance" th:selected="${sort == 'relevance'}">Maior afinidade</option>
-            <option value="distance" th:selected="${sort == 'distance'}">Mais perto de mim</option>
-            <option value="recent" th:selected="${sort == 'recent'}">Mais recente</option>
-            <option value="title" th:selected="${sort == 'title'}">Título A–Z</option>
+            <option value="relevance" th:selected="${sort == 'relevance'}"><th:block th:text="#{ui.057}">Maior afinidade</th:block></option>
+            <option value="distance" th:selected="${sort == 'distance'}"><th:block th:text="#{ui.058}">Mais perto de mim</th:block></option>
+            <option value="recent" th:selected="${sort == 'recent'}"><th:block th:text="#{ui.059}">Mais recente</th:block></option>
+            <option value="title" th:selected="${sort == 'title'}"><th:block th:text="#{ui.060}">Título A–Z</th:block></option>
           </select>
         </label>
-        <label class="field">Situação
+        <label class="field"><th:block th:text="#{ui.021}">Situação</th:block>
           <select name="activeOnly">
-            <option value="true" th:selected="${activeOnly}">Apenas ativas</option>
-            <option value="false" th:selected="${!activeOnly}">Incluir encerradas</option>
+            <option value="true" th:selected="${activeOnly}"><th:block th:text="#{ui.061}">Apenas ativas</th:block></option>
+            <option value="false" th:selected="${!activeOnly}"><th:block th:text="#{ui.062}">Incluir encerradas</th:block></option>
           </select>
         </label>
-        <label class="field">Verificação da inscrição
+        <label class="field"><th:block th:text="#{ui.063}">Verificação da inscrição</th:block>
           <select name="availability">
-            <option value="current" th:selected="${availability == 'current'}">Ativas (sem inconclusivas)</option>
-            <option value="verified" th:selected="${availability == 'verified'}">Abertura confirmada</option>
-            <option value="unverified" th:selected="${availability == 'unverified'}">Não verificadas</option>
-            <option value="all" th:selected="${availability == 'all'}">Mostrar todas</option>
+            <option value="current" th:selected="${availability == 'current'}"><th:block th:text="#{ui.064}">Ativas (sem inconclusivas)</th:block></option>
+            <option value="verified" th:selected="${availability == 'verified'}"><th:block th:text="#{ui.065}">Abertura confirmada</th:block></option>
+            <option value="unverified" th:selected="${availability == 'unverified'}"><th:block th:text="#{ui.066}">Não verificadas</th:block></option>
+            <option value="all" th:selected="${availability == 'all'}"><th:block th:text="#{ui.067}">Mostrar todas</th:block></option>
           </select>
         </label>
-        <label class="field wide">Deve conter (separe por vírgula)<input name="include" maxlength="100" th:value="${include}" placeholder="Ex.: automação, estágio"></label>
-        <label class="field wide">Excluir palavras<input name="exclude" maxlength="100" th:value="${exclude}" placeholder="Ex.: sênior, vendas"></label>
+        <label class="field wide"><th:block th:text="#{ui.068}">Deve conter (separe por vírgula)</th:block><input name="include" maxlength="100" th:value="${include}" placeholder="Ex.: automação, estágio" th:placeholder="#{ui.162}"></label>
+        <label class="field wide"><th:block th:text="#{ui.069}">Excluir palavras</th:block><input name="exclude" maxlength="100" th:value="${exclude}" placeholder="Ex.: sênior, vendas" th:placeholder="#{ui.163}"></label>
       </div>
       <div class="geo-panel">
         <div class="geo-details">
-          <div class="geo-heading">📍 Proximidade</div>
+          <div class="geo-heading"><th:block th:text="#{ui.070}">📍 Proximidade</th:block></div>
           <p id="geo-status" role="status" aria-live="polite"
-             th:text="${hasLocation ? 'Localização aproximada ativa. Distâncias calculadas para vagas geocodificadas.' : 'Sua localização só será solicitada ao clicar no botão.'}"></p>
-          <p class="geo-privacy">Usamos coordenadas aproximadas (2 casas decimais); não salvamos sua posição no banco. Elas entram na URL da busca.</p>
+             th:text="${hasLocation ? #messages.msg('geo.active') : #messages.msg('geo.prompt')}"></p>
+          <p class="geo-privacy"><th:block th:text="#{ui.071}">Usamos coordenadas aproximadas (2 casas decimais); não salvamos sua posição no banco. Elas entram na URL da busca.</th:block></p>
         </div>
-        <button id="geo-button" class="button button-outline" type="button">Usar minha localização</button>
-        <label class="field geo-radius">Raio máximo (km)
-          <input id="radius-field" type="number" name="radiusKm" min="1" max="1000" placeholder="Sem limite" th:value="${radiusKm}">
+        <button id="geo-button" class="button button-outline" type="button"><th:block th:text="#{ui.072}">Usar minha localização</th:block></button>
+        <label class="field geo-radius"><th:block th:text="#{ui.073}">Raio máximo (km)</th:block>
+          <input id="radius-field" type="number" name="radiusKm" min="1" max="1000" placeholder="Sem limite" th:placeholder="#{ui.164}" th:value="${radiusKm}">
         </label>
-        <label class="geo-check"><input type="checkbox" name="includeRemote" value="true" th:checked="${includeRemote}"> Incluir remotas fora do raio</label>
+        <label class="geo-check"><input type="checkbox" name="includeRemote" value="true" th:checked="${includeRemote}"> <th:block th:text="#{ui.074}">Incluir remotas fora do raio</th:block></label>
       </div>
       <div class="filter-actions">
-        <a class="button button-quiet" th:href="@{/opportunities}">Limpar filtros</a>
-        <button class="button button-primary" type="submit">Aplicar filtros <span>↗</span></button>
+        <a class="button button-quiet" th:href="@{/opportunities}"><th:block th:text="#{ui.075}">Limpar filtros</th:block></a>
+        <button class="button button-primary" type="submit"><th:block th:text="#{ui.076}">Aplicar filtros</th:block> <span>↗</span></button>
       </div>
     </form>
   </section>
 
   <section class="results-section">
     <div class="section-heading">
-      <div><div class="eyebrow">CATÁLOGO</div><h2>Resultados <span th:text="'(' + ${results.totalElements} + ')'"></span></h2></div>
+      <div><div class="eyebrow"><th:block th:text="#{ui.077}">CATÁLOGO</th:block></div><h2><th:block th:text="#{ui.078}">Resultados</th:block> <span th:text="'(' + ${results.totalElements} + ')'"></span></h2></div>
       <span class="muted" th:switch="${appliedSort}">
-        <span th:case="'distance'">Ordenadas por proximidade</span>
-        <span th:case="'relevance'">Ordenadas por afinidade</span>
-        <span th:case="'title'">Ordenadas por título</span>
-        <span th:case="*">Ordenadas por atualização</span>
+        <span th:case="'distance'"><th:block th:text="#{ui.079}">Ordenadas por proximidade</th:block></span>
+        <span th:case="'relevance'"><th:block th:text="#{ui.080}">Ordenadas por afinidade</th:block></span>
+        <span th:case="'title'"><th:block th:text="#{ui.081}">Ordenadas por título</th:block></span>
+        <span th:case="*"><th:block th:text="#{ui.082}">Ordenadas por atualização</th:block></span>
       </span>
     </div>
-    <p class="geo-note" th:if="${sort == 'distance' && !hasLocation}">Para ordenar por proximidade, clique em “Usar minha localização”. Até lá, a lista usa a ordem de atualização.</p>
-    <p class="muted">“Ativa” significa que o anúncio está no catálogo, não que a inscrição foi confirmada. Vagas verificadas como inconclusivas ficam ocultas no filtro padrão.</p>
+    <p class="geo-note" th:if="${sort == 'distance' && !hasLocation}"><th:block th:text="#{ui.083}">Para ordenar por proximidade, clique em “Usar minha localização”. Até lá, a lista usa a ordem de atualização.</th:block></p>
+    <p class="muted"><th:block th:text="#{ui.084}">“Ativa” significa que o anúncio está no catálogo, não que a inscrição foi confirmada. Vagas verificadas como inconclusivas ficam ocultas no filtro padrão.</th:block></p>
     <div class="job-grid" th:if="${!results.empty}">
       <article class="job-card" th:each="o : ${results.content}">
         <div class="card-top">
           <span class="icon-square">✦</span>
-          <span class="score-chip" th:if="${affinity[o.id] != null && affinity[o.id] > 0}" th:text="${affinity[o.id]} + '% afinidade'">90% afinidade</span>
-          <span class="tag" th:if="${affinity[o.id] == null || affinity[o.id] == 0}">Sem pontuação</span>
+          <span class="score-chip" th:if="${affinity[o.id] != null && affinity[o.id] > 0}" th:text="#{catalog.affinity(${affinity[o.id]})}">90% afinidade</span>
+          <span class="tag" th:if="${affinity[o.id] == null || affinity[o.id] == 0}"><th:block th:text="#{ui.085}">Sem pontuação</th:block></span>
         </div>
         <p class="availability-tag" th:switch="${verification[o.id]}">
-          <span th:case="'open'">Inscrições confirmadas</span>
-          <span th:case="'unverified'">Disponibilidade não confirmada</span>
-          <span th:case="'closed'">Encerramento confirmado</span>
-          <span th:case="*">Ainda não verificada</span>
+          <span th:case="'open'"><th:block th:text="#{ui.086}">Inscrições confirmadas</th:block></span>
+          <span th:case="'unverified'"><th:block th:text="#{ui.087}">Disponibilidade não confirmada</th:block></span>
+          <span th:case="'reported'" th:text="#{report.tag}"></span>
+          <span th:case="'closed'"><th:block th:text="#{ui.088}">Encerramento confirmado</th:block></span>
+          <span th:case="*"><th:block th:text="#{ui.089}">Ainda não verificada</th:block></span>
         </p>
         <div class="company" th:text="${o.company}">Empresa</div>
         <h3 th:text="${o.title}">Título da vaga</h3>
-        <p class="location" th:text="${o.locationText != null && !o.locationText.isBlank() ? o.locationText : 'Local não informado'}">Local</p>
+        <p class="location" th:text="${o.locationText != null && !o.locationText.isBlank() ? o.locationText : #messages.msg('detail.locationMissing')}">Local</p>
         <div class="card-bottom">
           <div class="card-meta">
-            <span th:text="${o.workplaceType != null ? o.workplaceType : 'Modalidade indefinida'}"></span>
+            <span th:text="${o.workplaceType != null ? o.workplaceType : #messages.msg('catalog.workplaceMissing')}"></span>
             <span class="distance-label" th:if="${distances[o.id] != null}" th:text="'↔ ' + ${distances[o.id]} + ' km'"></span>
           </div>
-          <a class="detail-link" th:href="@{/opportunities/{id}(id=${o.id})}">Ver detalhes →</a>
+          <a class="detail-link" th:href="@{/opportunities/{id}(id=${o.id})}"><th:block th:text="#{ui.090}">Ver detalhes →</th:block></a>
         </div>
       </article>
     </div>
-    <div class="empty-state" th:if="${results.empty}"><div class="empty-icon">⌁</div><h3>Nenhuma oportunidade encontrada</h3><p>Tente aumentar o raio, reduzir a afinidade mínima ou remover filtros.</p><a th:href="@{/opportunities}" class="button button-primary">Limpar filtros</a></div>
+    <div class="empty-state" th:if="${results.empty}"><div class="empty-icon">⌁</div><h3><th:block th:text="#{ui.091}">Nenhuma oportunidade encontrada</th:block></h3><p><th:block th:text="#{ui.092}">Tente aumentar o raio, reduzir a afinidade mínima ou remover filtros.</th:block></p><a th:href="@{/opportunities}" class="button button-primary"><th:block th:text="#{ui.075}">Limpar filtros</th:block></a></div>
     <div class="pagination" th:if="${results.totalPages > 1}">
-      <a th:if="${results.hasPrevious()}" th:href="@{/opportunities(q=${q},location=${location},source=${source},course=${course},intent=${intent},workplace=${workplace},include=${include},exclude=${exclude},minScore=${minScore},activeOnly=${activeOnly},availability=${availability},sort=${sort},latitude=${latitude},longitude=${longitude},radiusKm=${radiusKm},includeRemote=${includeRemote},page=${results.number - 1})}">← Anterior</a>
-      <span th:text="'Página ' + ${results.number + 1} + ' de ' + ${results.totalPages}"></span>
-      <a th:if="${results.hasNext()}" th:href="@{/opportunities(q=${q},location=${location},source=${source},course=${course},intent=${intent},workplace=${workplace},include=${include},exclude=${exclude},minScore=${minScore},activeOnly=${activeOnly},availability=${availability},sort=${sort},latitude=${latitude},longitude=${longitude},radiusKm=${radiusKm},includeRemote=${includeRemote},page=${results.number + 1})}">Próxima →</a>
+      <a th:if="${results.hasPrevious()}" th:href="@{/opportunities(q=${q},location=${location},source=${source},course=${course},intent=${intent},workplace=${workplace},include=${include},exclude=${exclude},minScore=${minScore},activeOnly=${activeOnly},availability=${availability},sort=${sort},latitude=${latitude},longitude=${longitude},radiusKm=${radiusKm},includeRemote=${includeRemote},page=${results.number - 1})}"><th:block th:text="#{ui.093}">← Anterior</th:block></a>
+      <span th:text="#{catalog.page(${results.number + 1},${results.totalPages})}"></span>
+      <a th:if="${results.hasNext()}" th:href="@{/opportunities(q=${q},location=${location},source=${source},course=${course},intent=${intent},workplace=${workplace},include=${include},exclude=${exclude},minScore=${minScore},activeOnly=${activeOnly},availability=${availability},sort=${sort},latitude=${latitude},longitude=${longitude},radiusKm=${radiusKm},includeRemote=${includeRemote},page=${results.number + 1})}"><th:block th:text="#{ui.094}">Próxima →</th:block></a>
     </div>
   </section>
 </main>
-<footer class="container footer">Opportunity Radar · Spring MVC / Thymeleaf / JPA · SQLite local</footer>
+<footer class="container footer"><th:block th:text="#{ui.095}">Opportunity Radar · Spring MVC / Thymeleaf / JPA · PostgreSQL local</th:block></footer>
 </body>
 </html>
