@@ -29,10 +29,10 @@ public class AuthController {
                                 Model model, RedirectAttributes redirect) {
         try {
             accounts.register(username, password, confirmPassword);
-            redirect.addFlashAttribute("message", "Conta criada! Entre com seu usuário e senha.");
+            redirect.addFlashAttribute("messageKey", "account.created");
             return "redirect:/login";
         } catch (IllegalArgumentException problem) {
-            model.addAttribute("error", problem.getMessage());
+            model.addAttribute("errorKey", problem.getMessage());
             model.addAttribute("username", username);
             return "auth/register";
         }

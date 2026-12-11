@@ -100,6 +100,7 @@ class OpportunityRadarWebIntegrationTest {
             ON CONFLICT (opportunity_id,intent_id) DO NOTHING
             """);
         jdbc.update("DELETE FROM source_availability_checks");
+        jdbc.update("DELETE FROM web_opportunity_reports");
         applications.deleteAll();
         favorites.deleteAll();
         users.deleteAll();
@@ -359,4 +360,40 @@ class OpportunityRadarWebIntegrationTest {
         assertThat(count).isGreaterThanOrEqualTo(2L);
     }
 
+
+    @Test
+    void reportsRequireLoginCsrfAndDistinctAccountsBeforeHidingCatalogEntry() throws Exception {
+        mvc.perform(post("/reports/" + ID).with(csrf())).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/reports/" + ID).with(user("alice"))).andExpect(status().isForbidden());
+        mvc.perform(post("/reports/missing").with(user("alice")).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/favorites/" + ID).with(user("alice")).with(csrf())).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/reports/" + ID).with(user("alice")).with(csrf()))
+            .andExpect(status().is3xxRedirection()).andExpect(flash().attribute("messageKey", "report.success"));
+        mvc.perform(post("/reports/" + ID).with(user("alice")).with(csrf()))
+            .andExpect(flash().attribute("messageKey", "report.duplicate"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM web_opportunity_reports", Long.class)).isEqualTo(1L);
+        mvc.perform(get("/opportunities")).andExpect(content().string(
+            org.hamcrest.Matchers.containsString("Estágio em engenharia")));
+        mvc.perform(post("/reports/" + ID).with(user("bob")).with(csrf())).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/opportunities")).andExpect(content().string(
+            org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Estágio em engenharia"))));
+        mvc.perform(get("/opportunities").param("availability", "all")).andExpect(content().string(
+            org.hamcrest.Matchers.containsString("Estágio em engenharia")));
+        mvc.perform(get("/favorites").with(user("alice"))).andExpect(content().string(
+            org.hamcrest.Matchers.containsString("Estágio em engenharia")));
+        mvc.perform(get("/opportunities/" + ID)).andExpect(status().isOk());
+    }
+
+    @Test
+    void supportsPortugueseAndEnglishInterface() throws Exception {
+        mvc.perform(get("/opportunities").param("lang", "en")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Search opportunities")));
+        mvc.perform(get("/opportunities").param("lang", "pt-BR")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Buscar oportunidade")));
+        mvc.perform(get("/login").param("lang", "en")).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Sign in")));
+        mvc.perform(get("/opportunities/" + ID).param("lang", "en").with(user("alice")))
+            .andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Report unavailable opportunity")));
+    }
 }

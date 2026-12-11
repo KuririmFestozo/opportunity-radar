@@ -4,12 +4,14 @@
 <header th:fragment="nav" class="site-header">
   <div class="container header-inner">
     <a class="brand" th:href="@{/opportunities}"><span class="brand-mark">◎</span><span>Opportunity <strong>Radar</strong></span></a>
-    <nav aria-label="Navegação principal">
-      <a th:href="@{/opportunities}">Oportunidades</a>
-      <a th:href="@{/favorites}">Favoritos</a>
-      <a th:href="@{/applications}">Candidaturas</a>
-      <a th:href="@{/profile}" th:if="${#authorization.expression('isAuthenticated()')}">Minha conta</a>
-      <a th:href="@{/login}" th:unless="${#authorization.expression('isAuthenticated()')}">Entrar</a>
+    <nav aria-label="Navegação principal" th:attr="aria-label=#{ui.006}">
+      <a th:href="@{/opportunities}"><th:block th:text="#{ui.001}">Oportunidades</th:block></a>
+      <a th:href="@{/favorites}"><th:block th:text="#{ui.002}">Favoritos</th:block></a>
+      <a th:href="@{/applications}"><th:block th:text="#{ui.003}">Candidaturas</th:block></a>
+      <a th:href="@{/profile}" th:if="${#authorization.expression('isAuthenticated()')}"><th:block th:text="#{ui.004}">Minha conta</th:block></a>
+      <a th:href="@{/login}" th:unless="${#authorization.expression('isAuthenticated()')}"><th:block th:text="#{ui.005}">Entrar</th:block></a>
+      <a th:href="@{/opportunities(lang='pt-BR')}" lang="pt-BR" th:attr="aria-current=${#locale.language == 'pt' ? 'true' : null}">PT</a>
+      <a th:href="@{/opportunities(lang='en')}" lang="en" th:attr="aria-current=${#locale.language == 'en' ? 'true' : null}">EN</a>
     </nav>
   </div>
 </header>

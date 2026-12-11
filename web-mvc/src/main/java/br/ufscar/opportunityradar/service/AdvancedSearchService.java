@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Read-only search optimized for the existing SQLite catalog.
+ * Read-only search optimized for the PostgreSQL catalog.
  *
  * JPA remains the source of mapped Opportunity entities. SQL is only used to
  * select/rank IDs, which avoids loading long descriptions for every candidate.
@@ -78,6 +78,11 @@ public class AdvancedSearchService {
             default -> "current";
         };
         StringBuilder conditions = new StringBuilder(" WHERE 1=1 ");
+        // Keep reports separate from verified source availability and preserve historical records.
+        p.addValue("reportThreshold", OpportunityReportService.HIDE_THRESHOLD);
+        if (!availability.equals("all")) {
+            conditions.append(" AND (SELECT COUNT(*) FROM web_opportunity_reports r WHERE r.opportunity_id=o.id) < :reportThreshold ");
+        }
         String q = safe(f.q());
         if (q != null) {
             p.addValue("q", pattern(q));
@@ -147,6 +152,7 @@ public class AdvancedSearchService {
         String from = " FROM opportunities o " + conditions;
         String verificationExpr = """
           CASE
+            WHEN (SELECT COUNT(*) FROM web_opportunity_reports r WHERE r.opportunity_id=o.id) >= :reportThreshold THEN 'reported'
             WHEN EXISTS (
               SELECT 1 FROM source_postings pv
               JOIN source_availability_checks v

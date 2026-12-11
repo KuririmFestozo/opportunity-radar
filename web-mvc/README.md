@@ -1,27 +1,20 @@
 # Opportunity Radar — Web MVC (PostgreSQL)
 
-A aplicação web utiliza **Spring Boot 3.4.3, Java 17, Spring MVC, Thymeleaf,
-Spring Security com BCrypt, Spring Data JPA/Hibernate e PostgreSQL 16**.
-O visual SIGNAL está preservado.
+Java 17, Spring Boot 3.4.3, Spring MVC, Thymeleaf, Spring Security/BCrypt, Spring Data JPA/Hibernate e PostgreSQL 16. Interface PT/EN e denúncias comunitárias de indisponibilidade.
 
-## Executar do zero
+## Executar com Maven
 
-Na raiz do repositório, com Docker Desktop em execução:
+Na raiz do projeto, com Docker Desktop ativo:
 
-```sh
-docker compose up --build
-```
+~~~sh
+docker compose up -d db
+mvn -f web-mvc/pom.xml clean verify
+mvn -f web-mvc/pom.xml spring-boot:run
+~~~
 
-Abra http://localhost:8080/opportunities. O banco de demonstração é semeado
-com seis vagas fictícias automaticamente e persiste em volume Docker.
+Abra http://localhost:8080/opportunities. A primeira inicialização popula seis vagas fictícias. O JAR gerado pelo Maven também pode ser executado com java -jar web-mvc/target/opportunity-radar-web-0.1.0.jar.
 
-**Roteiro completo:** [../docs/entrega2-execucao-local.md](../docs/entrega2-execucao-local.md).
+**Guia para novos usuários:** [Execução local da entrega final](../docs/entrega2-execucao-local.md).
+**Testes:** [Roteiro de testes](../docs/entrega2-roteiro-testes.md).
 
-## Testar
-
-```sh
-mvn -f web-mvc/pom.xml test
-```
-
-Requer Docker Desktop porque os testes usam Testcontainers PostgreSQL isolado.
-O SQLite permanece exclusivamente nos coletores Python antigos e em snapshots.
+Alternativa: docker compose up --build (não execute junto com o servidor Maven). Não apague o volume do banco. O SQLite permanece no coletor Python e nos snapshots, não na aplicação web.

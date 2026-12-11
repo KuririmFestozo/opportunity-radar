@@ -47,7 +47,7 @@ public class TrackingController {
                          Principal principal,
                          RedirectAttributes flash) {
         tracking.toggleFavorite(accounts.ownerId(principal), id);
-        flash.addFlashAttribute("message", "Favoritos atualizados na sua conta.");
+        flash.addFlashAttribute("messageKey", "tracking.favorites");
         return "redirect:/opportunities/" + id;
     }
 
@@ -72,7 +72,7 @@ public class TrackingController {
                        @RequestParam(defaultValue = "") String notes,
                        RedirectAttributes flash) {
         tracking.saveApplication(accounts.ownerId(principal), id, status, notes);
-        flash.addFlashAttribute("message", "Acompanhamento salvo na sua conta.");
+        flash.addFlashAttribute("messageKey", "tracking.saved");
         return "redirect:/opportunities/" + id;
     }
 
@@ -81,7 +81,7 @@ public class TrackingController {
                          Principal principal,
                          RedirectAttributes flash) {
         tracking.deleteApplication(accounts.ownerId(principal), id);
-        flash.addFlashAttribute("message", "Acompanhamento removido.");
+        flash.addFlashAttribute("messageKey", "tracking.removed");
         return "redirect:/applications";
     }
 }

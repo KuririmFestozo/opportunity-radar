@@ -19,13 +19,16 @@ public class OpportunityController {
     private final TrackingService tracking;
     private final AdvancedSearchService advanced;
     private final AccountService accounts;
+    private final br.ufscar.opportunityradar.service.OpportunityReportService reports;
 
     public OpportunityController(CatalogService catalog, TrackingService tracking,
-                                 AdvancedSearchService advanced, AccountService accounts) {
+                                 AdvancedSearchService advanced, AccountService accounts,
+                                 br.ufscar.opportunityradar.service.OpportunityReportService reports) {
         this.catalog = catalog;
         this.tracking = tracking;
         this.advanced = advanced;
         this.accounts = accounts;
+        this.reports = reports;
     }
 
     @GetMapping("/")
@@ -91,8 +94,12 @@ public class OpportunityController {
         model.addAttribute("scores", catalog.scores(id));
         boolean signedIn = principal != null;
         model.addAttribute("signedIn", signedIn);
+        long reportCount = reports.count(id);
+        model.addAttribute("reportCount", reportCount);
+        model.addAttribute("communityHidden", reportCount >= br.ufscar.opportunityradar.service.OpportunityReportService.HIDE_THRESHOLD);
         if (signedIn) {
             String ownerId = accounts.ownerId(principal);
+            model.addAttribute("alreadyReported", reports.alreadyReported(ownerId, id));
             model.addAttribute("favorite", tracking.isFavorite(ownerId, id));
             model.addAttribute("application", tracking.applicationFor(ownerId, id).orElse(null));
         } else {

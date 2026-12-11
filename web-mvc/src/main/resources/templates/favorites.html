@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Favoritos | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
+<html lang="pt-BR" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="#{ui.096}">Favoritos | Opportunity Radar</title><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/signal.css}"></head>
 <body><div th:replace="~{fragments/nav :: nav}"></div>
 <main class="container subsection">
-  <div class="eyebrow">SUA LISTA</div><h1>Vagas <em>favoritas.</em></h1><p class="muted">Oportunidades da sua conta, disponíveis em qualquer aparelho após o login.</p>
-  <div th:if="${message}" class="flash" th:text="${message}"></div>
+  <div class="eyebrow"><th:block th:text="#{ui.097}">SUA LISTA</th:block></div><h1><th:block th:text="#{ui.098}">Vagas</th:block> <em><th:block th:text="#{ui.099}">favoritas.</th:block></em></h1><p class="muted"><th:block th:text="#{ui.100}">Oportunidades da sua conta, disponíveis em qualquer aparelho após o login.</th:block></p>
+  <div th:if="${messageKey}" class="flash" th:text="${#messages.msg(messageKey)}"></div>
   <div class="job-grid" th:if="${!favorites.isEmpty()}">
     <th:block th:each="f : ${favorites}" th:with="o=${opportunities[f.opportunityId]}">
     <article class="job-card" th:if="${o != null}">
-      <span class="tag">★ Favorita</span><div class="company" th:text="${o.company}"></div><h3 th:text="${o.title}"></h3><p class="location" th:text="${o.locationText}"></p><a class="detail-link" th:href="@{/opportunities/{id}(id=${o.id})}">Ver detalhes →</a>
+      <span class="tag"><th:block th:text="#{ui.101}">★ Favorita</th:block></span><div class="company" th:text="${o.company}"></div><h3 th:text="${o.title}"></h3><p class="location" th:text="${o.locationText}"></p><a class="detail-link" th:href="@{/opportunities/{id}(id=${o.id})}"><th:block th:text="#{ui.090}">Ver detalhes →</th:block></a>
     </article>
     </th:block>
   </div>
-  <div th:if="${favorites.isEmpty()}" class="empty-state"><h2>Nenhuma favorita por enquanto</h2><p>Abra uma oportunidade e clique em “Salvar nos favoritos”.</p><a class="button button-primary" th:href="@{/opportunities}">Explorar vagas</a></div>
+  <div th:if="${favorites.isEmpty()}" class="empty-state"><h2><th:block th:text="#{ui.102}">Nenhuma favorita por enquanto</th:block></h2><p><th:block th:text="#{ui.103}">Abra uma oportunidade e clique em “Salvar nos favoritos”.</th:block></p><a class="button button-primary" th:href="@{/opportunities}"><th:block th:text="#{ui.104}">Explorar vagas</th:block></a></div>
 </main><footer class="container footer">Opportunity Radar · MVC · JPA</footer></body></html>
